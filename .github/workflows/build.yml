@@ -1,0 +1,27 @@
+name: Build Windows
+
+on:
+  workflow_dispatch:   # 手動実行ボタン
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: nightlyを入れる
+        run: rustup toolchain install nightly --profile minimal
+
+      - name: ビルド
+        run: cargo +nightly build --release
+
+      - name: 配るものを集める
+        run: |
+          mkdir dist
+          copy target\release\Squads.exe dist\
+          Copy-Item -Recurse resources dist\resources
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Squads-windows
+          path: dist
